@@ -8,18 +8,21 @@ public class Counter : MonoBehaviour
     [SerializeField] private InputUser _inputUser;
 
     private Coroutine _coroutine;
-    private WaitForSecondsRealtime _test;
+    private WaitForSeconds _delayCount;
 
     private int _counter = 0;
+    private bool _isCoroutineRun = false;
 
     public event Action<int> CountChanged;
 
+    private void OnEnable()
+    {
+        _inputUser.ToggleCounterPressed += ToggleCoroutine;
+    }
+
     private void Start()
     {
-        _test = new WaitForSecondsRealtime(_interval);
-
-        if (_inputUser != null)
-            _inputUser.couroutineChange += ToggleCoroutine;
+        _delayCount = new WaitForSeconds(_interval);
     }
 
     private void RestartCoroutine()
@@ -33,15 +36,17 @@ public class Counter : MonoBehaviour
             StopCoroutine(_coroutine);
     }
 
-    private void ToggleCoroutine(bool isCoroutineRun)
+    private void ToggleCoroutine()
     {
-        if (isCoroutineRun)
+        if (_isCoroutineRun)
         {
-            RestartCoroutine();
+            _isCoroutineRun = false;
+            StopCoroutine();
         }
         else
         {
-            StopCoroutine();
+            _isCoroutineRun = true;
+            RestartCoroutine();
         }
     }
 
@@ -49,11 +54,16 @@ public class Counter : MonoBehaviour
     {
         while (enabled)
         {
-            yield return _test;
+            yield return _delayCount;
 
             _counter++;
 
             CountChanged?.Invoke(_counter);
         }
+    }
+
+    private void OnDisable()
+    {
+        _inputUser.ToggleCounterPressed -= ToggleCoroutine;
     }
 }

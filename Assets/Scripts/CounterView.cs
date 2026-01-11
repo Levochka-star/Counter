@@ -6,12 +6,9 @@ public class CounterView : MonoBehaviour
     [SerializeField] private Text _text;
     [SerializeField] private Counter _counter;
 
-    private void Start()
+    private void OnEnable()
     {
-        if (_counter != null)
-        {
-            _counter.CountChanged += ShowTime;
-        }
+        _counter.CountChanged += ShowTime;
     }
 
     private void ShowTime(int time)
@@ -19,11 +16,8 @@ public class CounterView : MonoBehaviour
         _text.text = time.ToString();
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
-        if (_counter != null)
-        {
-            _counter.CountChanged -= ShowTime;
-        }
+        _counter.CountChanged -= ShowTime;
     }
 }
